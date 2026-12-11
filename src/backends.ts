@@ -12,7 +12,16 @@ const mb=1024*1024;
 const encode=(value:string)=>encodeURIComponent(value).replace(/[!'()*]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase());
 const base64=(s:string)=>btoa(Array.from(new TextEncoder().encode(s), x=>String.fromCharCode(x)).join(""));
 export function safeName(s:string) {
-  return (Array.from(s.normalize("NFC").replace(/[\u0000-\u001f\u007f<>:"/\\|?*]/g,"_").trim().replace(/^\.+|\.+$/g,"")).slice(0,55).join("")||"attachment");
+  const cleaned=s.normalize("NFC").replace(/[\u0000-\u001f\u007f<>:"/\\|?*]/g,"_").trim().replace(/^\.+|\.+$/g,"")||"attachment";
+  const size=(t:string)=>new TextEncoder().encode(t).length;
+  if(size(cleaned)<=220)return cleaned;
+  const suffix=cleaned.match(/(?:\.[A-Za-z0-9]{1,12}){1,2}$/)?.[0]??"";
+  let result="";
+  for(const c of cleaned.slice(0,cleaned.length-suffix.length)){
+    if(size(result+c+suffix)>220)break;
+    result+=c;
+  }
+  return result+suffix;
 }
 export function route(job:Upload) {return job.date+"/"+job.id+"/"+encode(safeName(job.name))}
 export function parseBase(value:string):URL {

@@ -1,9 +1,9 @@
 {
   "id": "ok-obsidian-plugin-attachments",
-  "name": "OK Remote Attachments",
-  "version": "0.1.1",
+  "name": "Ok Obsidian Plugin Attachments",
+  "version": "0.1.2",
   "minAppVersion": "1.5.0",
   "description": "Paste and upload non-image attachments to external storage.",
-  "author": "okkkde",
+  "author": "ok de packages",
   "isDesktopOnly": false
 }

@@ -1,4 +1,4 @@
-# OK Remote Attachments
+# Ok Obsidian Plugin Attachments
 
 A separate Obsidian plugin for attachments that should **not** be copied to the vault or synced by LiveSync. Images received through paste/drop are left to Obsidian or an installed image plugin. Paste/drag files or use the file picker command. While the upload runs you see an editor decoration, not text saved to the note. The completed upload becomes a normal HTTPS Markdown link. A device that only downloads files does not need the plugin.
 
