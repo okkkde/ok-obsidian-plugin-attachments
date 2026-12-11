@@ -1,3 +1,8 @@
+# 0.1.1
+
+- Preserve block syntax when inserting attachment links before headings or lists.
+- Avoid trailing spaces when inserting links on empty lines.
+
 # 0.1.0
 
 - Separate attachment plugin: ordinary paste, drag/drop and file chooser, with non-persistent editor progress.

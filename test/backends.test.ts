@@ -50,3 +50,10 @@ test("markup and unsafe filenames",()=>{
   assert.equal(safeName("../file:a.pdf"),"_file_a.pdf");
   assert.equal(markdown("a [b]", "https://a.example/b"),"[a \\[b\\]](https://a.example/b)");
 });
+
+test("attachment at start of a heading preserves heading syntax", async()=>{
+  const {linkAtCursor}=await import("../src/backends");
+  assert.equal(linkAtCursor("# Heading",0,"[a](https://host/a)"),"[a](https://host/a)\n\n");
+  assert.equal(linkAtCursor("",0,"link"),"link");
+  assert.equal(linkAtCursor("prefixsuffix",6,"link")," link ");
+});

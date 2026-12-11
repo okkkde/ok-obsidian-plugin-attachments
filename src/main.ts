@@ -1,7 +1,7 @@
 import {App, Editor, MarkdownView, Notice, Platform, Plugin, PluginSettingTab, Setting, TFile} from "obsidian";
 import {StateEffect,StateField} from "@codemirror/state";
 import {Decoration,EditorView,WidgetType} from "@codemirror/view";
-import {defaults,markdown,parseBase,safeName,upload,type Settings,type Kind,type Upload} from "./backends";
+import {defaults,markdown,linkAtCursor,parseBase,safeName,upload,type Settings,type Kind,type Upload} from "./backends";
 import {client} from "./transport";
 
 type Status={id:string;pos:number;message:string;retry?:()=>void;cancel?:()=>void};
@@ -112,8 +112,8 @@ export default class AttachmentPlugin extends Plugin{
         const mark=editorStillOpen()?cm.state.field(positions,false)?.get(job.id):undefined;
         if(mark){
           const ch=mark.pos;
-          const peek=cm.state.sliceDoc(Math.max(0,ch-1),ch);
-          cm.dispatch({changes:{from:ch,insert:(peek&&!/\s/.test(peek)?" ":"")+link+" "},effects:clear.of(job.id)});
+          const line=cm.state.doc.lineAt(ch);
+          cm.dispatch({changes:{from:ch,insert:linkAtCursor(line.text,ch-line.from,link)},effects:clear.of(job.id)});
         }else{
           if(this.app.vault.getAbstractFileByPath(note.path)!==note)throw new Error("原笔记已不存在，无法插入下载链接。");
           await this.app.vault.process(note,old=>old+(old.endsWith("\n")?"":"\n")+"\n"+link+"\n");
