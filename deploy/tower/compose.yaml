@@ -1,0 +1,31 @@
+services:
+  tusd:
+    image: ghcr.io/tus/tusd:v2.10.4@sha256:ec682f1113ec5a2855fd537a8c8316a6cef6060c945272396e5199a231693027
+    user: "99:100"
+    command: ["-host=0.0.0.0", "-port=1080", "-base-path=/files/", "-upload-dir=/store/staging", "-hooks-dir=/hooks", "-hooks-enabled-events=pre-finish", "-behind-proxy", "-disable-download", "-disable-termination", "-max-size=1073741824"]
+    volumes:
+      - /mnt/user/document/obsidian-attachments:/store/published
+      - ./staging:/store/staging
+      - ./hooks:/hooks:ro
+    restart: unless-stopped
+    networks: [private]
+    logging: &logging
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  edge:
+    image: nginx:stable-alpine
+    volumes:
+      - /mnt/user/document/obsidian-attachments:/published:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports: ["127.0.0.1:17931:8081","127.0.0.1:17932:8082"]
+    restart: unless-stopped
+    networks:
+      private: {}
+      tunnel:
+        aliases: [obsidian-attachments-edge]
+    logging: *logging
+networks:
+  private: {}
+  tunnel:
+    external: true
+    name: ${TUNNEL_NETWORK:?set TUNNEL_NETWORK in the Tower deployment environment}

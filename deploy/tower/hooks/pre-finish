@@ -1,0 +1,35 @@
+#!/bin/sh
+set -eu
+umask 0002
+json=$(cat)
+field() { printf '%s' "$json" | jq -er ".Event.Upload.$1"; }
+id=$(field MetaData.attachmentid)
+ym=$(field MetaData.ym)
+name=$(field MetaData.filename)
+sha=$(field MetaData.sha256)
+offset=$(field Offset)
+length=$(field Size)
+src=$(field Storage.Path)
+printf '%s\n' "$id" | grep -Eq '^[a-f0-9]{32}$'
+printf '%s\n' "$ym" | grep -Eq '^20[0-9]{2}/(0[1-9]|1[012])$'
+printf '%s\n' "$sha" | grep -Eq '^[a-f0-9]{64}$'
+case "$name" in ""|.*|*/*|*\\*) exit 1;; esac
+[ "${#name}" -le 240 ]
+[ "$(printf '%s' "$name" | LC_ALL=C tr -d '\000-\037\177')" = "$name" ]
+case "$src" in /store/staging/*) ;; *) exit 1;; esac
+[ "$offset" = "$length" ]
+[ "$(wc -c < "$src" | tr -d ' ')" = "$length" ]
+[ "$(sha256sum "$src" | cut -d ' ' -f1)" = "$sha" ]
+dest="/store/published/$ym/$id"
+mkdir -p "$dest"
+tmp="$dest/.receiving"
+trap 'rm -f "$tmp"' EXIT
+if [ -e "$dest/$name" ]; then
+  [ "$(sha256sum "$dest/$name" | cut -d ' ' -f1)" = "$sha" ]
+else
+  cp "$src" "$tmp"
+  chmod 0664 "$tmp"
+  mv -n "$tmp" "$dest/$name"
+fi
+: > "$dest/.sha-$sha"
+printf '{}\n'
