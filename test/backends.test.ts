@@ -57,3 +57,11 @@ test("attachment at start of a heading preserves heading syntax", async()=>{
   assert.equal(linkAtCursor("",0,"link"),"link");
   assert.equal(linkAtCursor("prefixsuffix",6,"link")," link ");
 });
+
+test("keeps ordinary long names and preserves the extension of overlong Unicode names",()=>{
+  const firmware="a".repeat(94)+".img.gz";
+  assert.equal(safeName(firmware),firmware);
+  const oversized=safeName("测".repeat(240)+".img.gz");
+  assert.ok(new TextEncoder().encode(oversized).length<=220);
+  assert.ok(oversized.endsWith(".img.gz"));
+});

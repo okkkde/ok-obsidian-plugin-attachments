@@ -1,3 +1,7 @@
+# 0.1.2
+
+- Keep original filenames up to 220 UTF-8 bytes; preserve extensions if longer.
+
 # 0.1.1
 
 - Preserve block syntax when inserting attachment links before headings or lists.
