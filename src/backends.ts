@@ -136,3 +136,10 @@ export async function upload(s:Settings, job:Upload, req:Request, progress:(n:nu
 export function markdown(name:string,url:string){
   return "["+name.replace(/[\r\n]/g," ").replace(/[\\\[\]]/g,"\\$&")+"]("+url+")";
 }
+
+/** Preserve existing block tokens at line start and avoid unnecessary trailing spaces. */
+export function linkAtCursor(line:string,column:number,link:string) {
+  const prev=line[column-1], next=line[column];
+  if(column===0&&/^\s*(?:#{1,6}\s|>|[-*+]\s|\d+[.)]\s|`{3,}|~{3,}|---\s*$)/.test(line)) return link+"\n\n";
+  return (prev&&!/\s/.test(prev)?" ":"")+link+(next&&!/\s/.test(next)?" ":"");
+}
