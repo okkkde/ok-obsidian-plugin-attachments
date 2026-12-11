@@ -1,6 +1,7 @@
 # 0.1.2
 
 - Keep original filenames up to 220 UTF-8 bytes; preserve extensions if longer.
+- Match the existing plugin family display names and author attribution.
 
 # 0.1.1
 
